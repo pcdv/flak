@@ -76,9 +76,9 @@ public abstract class AbstractMethodHandler
   protected OutputFormatter outputFormat;
 
   /**
-   * The route as defined with the Route annotation. It is an absolute route
-   * for the enclosing app, so it may not match the original request path if
-   * several apps share a given web server.
+   * The route as defined with the Route annotation. It is relative to the
+   * enclosing app, so it may not match the original request path if several
+   * apps share a given web server.
    */
   protected final String path;
 
@@ -121,7 +121,7 @@ public abstract class AbstractMethodHandler
   private volatile boolean fallback;
 
   /**
-   * @param path      the route, as the backend sees it
+   * @param path      the route, relative to the app, e.g. "/hello/:name/foo"
    * @param splitPath the part of the route the handler matches, split, e.g.
    *                  [ ":name", "foo" ]
    * @param spec      what the handler is made of

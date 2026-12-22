@@ -8,8 +8,8 @@ import flak.spi.util.Log;
 
 import java.io.IOException;
 import java.util.Collection;
-import java.util.Hashtable;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 /**
@@ -21,7 +21,10 @@ public class JdkApp extends AbstractApp {
 
   private final JdkWebServer srv;
 
-  private final Map<String, Context> handlers = new Hashtable<>();
+  /**
+   * The contexts by static prefix, relative to the app, see {@link Context}.
+   */
+  private final Map<String, Context> handlers = new ConcurrentHashMap<>();
 
   private boolean started;
 
@@ -70,13 +73,27 @@ public class JdkApp extends AbstractApp {
     if (c == null) {
       Log.debug("Creating context for " + rootURI);
       String absPath = makeAbsoluteUrl(rootURI);
-      handlers.put(rootURI, c = new Context(this, absPath));
+      handlers.put(rootURI, c = new Context(this, rootURI, absPath));
       if (started)
         addHandlerInServer(rootURI, c);
 
     }
 
     return c;
+  }
+
+  /**
+   * Returns the closest context above specified prefix, e.g. that of "/a" for
+   * "/a/b/c" if there is none for "/a/b", or null if there is none at all.
+   */
+  Context getParentContext(String prefix) {
+    while (!prefix.isEmpty()) {
+      prefix = prefix.substring(0, prefix.lastIndexOf('/'));
+      Context c = handlers.get(prefix);
+      if (c != null)
+        return c;
+    }
+    return null;
   }
 
   @Override

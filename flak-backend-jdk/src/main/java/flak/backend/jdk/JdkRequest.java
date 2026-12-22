@@ -6,6 +6,7 @@ import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import com.sun.net.httpserver.HttpExchange;
@@ -36,7 +37,10 @@ public class JdkRequest implements SPRequest, SPResponse {
 
   private final HttpExchange exchange;
 
-  private final String[] split;
+  /**
+   * The segments of the path that follow the static part of the route.
+   */
+  private String[] split;
 
   private final String qs;
 
@@ -77,6 +81,13 @@ public class JdkRequest implements SPRequest, SPResponse {
     // from two parameters
     this.qs = r.getRequestURI().getRawQuery();
     this.appRelativePath = appRelativePath;
+    setContextRelativePath(contextRelativePath);
+  }
+
+  /**
+   * Called when the request is matched against the routes of another context.
+   */
+  final void setContextRelativePath(String contextRelativePath) {
     this.split = (contextRelativePath.isEmpty() || contextRelativePath.equals("/"))
       ? EMPTY
       : trimLeftSlash(contextRelativePath).split("/");
@@ -189,7 +200,7 @@ public class JdkRequest implements SPRequest, SPResponse {
   }
 
   private String readData() throws IOException {
-    return new String(IO.readFully(getInputStream()));
+    return new String(IO.readFully(getInputStream()), StandardCharsets.UTF_8);
   }
 
   public InputStream getInputStream() {

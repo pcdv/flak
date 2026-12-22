@@ -88,6 +88,9 @@ Validate a splat before using it as a file path, as in the example above.
   `@Route("/hello")`.
 - A fixed segment takes precedence over a variable: with `/api/list` and
   `/api/:id`, a request for `/api/list` goes to the first one.
+- A more specific route only takes the requests it accepts: with a POST handler
+  on `/api/search` and a GET handler on `/api/:id`, a GET on `/api/search` goes
+  to the second one.
 - `/` and `/index.html` are two distinct routes.
 - A request matching no route gets a 404, or goes to the unknown page
   handler if there is one (see [Errors and hooks](errors-and-hooks.md)).

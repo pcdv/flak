@@ -18,6 +18,10 @@ class HeaderList {
   }
 
   public boolean has(String name) {
-    return list.stream().anyMatch(arr -> name.equals(arr[0]));
+    for (String[] arr : list) {
+      if (name.equalsIgnoreCase(arr[0]))
+        return true;
+    }
+    return false;
   }
 }
