@@ -406,7 +406,9 @@ public abstract class AbstractMethodHandler
    */
   public boolean isApplicable(SPRequest req) {
 
-    Log.debug("isApplicable ? " + req.getPath() + " vs " + getRoute());
+    // called for every candidate route: do not build the message for nothing
+    if (Log.DEBUG)
+      Log.debug("isApplicable ? " + req.getPath() + " vs " + getRoute());
 
     if (!req.getMethod().equals(getHttpMethod()))
       return false;

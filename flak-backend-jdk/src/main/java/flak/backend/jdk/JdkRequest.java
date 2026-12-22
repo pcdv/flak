@@ -48,6 +48,7 @@ public class JdkRequest implements SPRequest, SPResponse {
 
   private OutputStream outputStream;
 
+  private Query query;
   private Form form;
   private Cookies cookies;
   /**
@@ -112,6 +113,9 @@ public class JdkRequest implements SPRequest, SPResponse {
   @Override
   public void setHandler(Method handler) {
     this.handler = handler;
+    // a hook may have parsed it before the handler was known, which decides
+    // how to decode it (see @KeepPlus)
+    this.query = null;
   }
 
   @Override
@@ -154,7 +158,9 @@ public class JdkRequest implements SPRequest, SPResponse {
 
   @Override
   public Query getQuery() {
-    return FormImpl.query(getQueryString(), app, handler);
+    if (query == null)
+      query = FormImpl.query(qs, app, handler);
+    return query;
   }
 
   @Override
@@ -341,8 +347,12 @@ public class JdkRequest implements SPRequest, SPResponse {
    */
   private void drainRequestBody() {
     long left = BodyLimit.drainLimit(maxBodySize, getBytesIn(), status);
-    byte[] buf = new byte[8192];
     try (InputStream body = exchange.getRequestBody()) {
+      // usually nothing is left: do not allocate a buffer to find out
+      if (left <= 0 || body.read() < 0)
+        return;
+      left--;
+      byte[] buf = new byte[8192];
       while (left > 0) {
         int n = body.read(buf, 0, (int) Math.min(buf.length, left));
         if (n < 0)

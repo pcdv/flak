@@ -25,7 +25,7 @@ public class IO {
   public static void pipe(InputStream in,
                           OutputStream out,
                           boolean closeOutput) throws IOException {
-    byte[] buf = new byte[1024];
+    byte[] buf = new byte[8192];
     try {
       while (true) {
         int len = in.read(buf);

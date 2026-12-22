@@ -106,6 +106,16 @@ public class QueryTest extends AbstractAppTest {
   }
 
   /**
+   * A hook that reads the query before the handler is known does not decide
+   * how the handler gets it.
+   */
+  @Test
+  public void testKeepPlusAfterHookReadTheQuery() throws Exception {
+    app.addBeforeAllHook(r -> r.getQuery().get("maturity"));
+    assertEquals("a+b [maturity=a+b]", client.get("/keepPlus?maturity=a+b"));
+  }
+
+  /**
    * The escape hatch, for clients sending a '+' unencoded to a handler nobody
    * expected.
    */
